@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4eee8">
+<title>Leplatycodon 的 30 天寫作練習</title>
+<style>
+:root{--bg:#f7f3ee;--paper:#fffdf9;--ink:#39342f;--muted:#827970;--line:#e9dfd5;--accent:#8b7665;--soft:#eee5dc;--green:#758675}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{width:min(760px,calc(100% - 32px));margin:40px auto 64px}
+header{padding:30px 28px;background:var(--paper);border:1px solid var(--line);border-radius:22px;margin-bottom:20px}
+.eyebrow{font-size:12px;letter-spacing:.13em;color:var(--muted)}
+h1{font-size:clamp(25px,5vw,34px);line-height:1.25;margin:10px 0}
+header p{margin:10px 0 0;color:#6f665e}
+.progress-wrap{margin-top:24px}
+.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:8px}
+.track{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s}
+.note{padding:16px 18px;border-radius:14px;background:#f0e9e1;color:#62574e;font-size:14px;margin:18px 0 22px}
+.week{margin:24px 0 10px;color:var(--muted);font-size:13px;letter-spacing:.08em}
+.day{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.day-top{display:flex;gap:14px;align-items:flex-start;padding:16px 18px}
+.day input[type=checkbox]{appearance:none;flex:0 0 21px;width:21px;height:21px;border:1.5px solid #b9aa9c;border-radius:7px;margin:3px 0 0;cursor:pointer;background:white}
+.day input:checked{background:var(--green);border-color:var(--green);position:relative}
+.day input:checked:after{content:"✓";color:white;position:absolute;left:4px;top:-1px;font-size:15px}
+.day-copy{flex:1;min-width:0}
+.day-title{font-weight:650}
+.day-desc{font-size:14px;color:var(--muted);margin-top:3px}
+.day.done .day-title{text-decoration:line-through;color:#91877e}
+.toggle{border:0;background:transparent;color:var(--accent);font-size:13px;cursor:pointer;padding:4px 0 4px 8px}
+.details{display:none;padding:0 18px 17px 53px}
+.day.open .details{display:block}
+textarea{display:block;width:100%;min-height:94px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffefa;color:var(--ink);font:14px/1.6 inherit;outline-color:#b7a494}
+.hint{font-size:12px;color:var(--muted);margin:0 0 7px}
+footer{font-size:13px;color:var(--muted);text-align:center;margin-top:30px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+button.small{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:7px 11px;color:var(--muted);cursor:pointer}
+@media(max-width:520px){main{margin:18px auto 40px}header{padding:24px 20px}.details{padding-left:18px}.day-top{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">A SMALL WRITING PRACTICE · FOR LEPLATYCODON</div>
+  <h1>30 天寫作練習</h1>
+  <p>慢慢寫，慢慢長出自己的句子。每天 100–300 字就好；今天只寫了幾行，也算數。</p>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>目前進度</span><strong id="count">0 / 30 天</strong></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </div>
+</header>
+<div class="note">給寫作者的小備忘：不用補交，不用追進度，也不用每天都寫同一篇。可以跳過、重做、只寫一半。這份清單是工具，不是考勤表。<br>勾選與筆記會保存在目前這個瀏覽器裡。</div>
+<div id="list"></div>
+<div class="actions"><button class="small" id="reset">清空所有勾選與筆記</button></div>
+<footer>寫得出來就寫，寫不出來就休息。Leplatycodon 不必每天都蓬蓬的。</footer>
+</main>
+<script>
+const tasks = [
+["第一週｜觀察與環境","一扇窗","描寫一個房間，以及窗外能看見的東西。"],
+["","雨聲","讓環境聲音出現，寫一個人在雨聲裡做什麼。"],
+["","桌上的東西","選三件物品，讓它們自然地出現在場景裡。"],
+["","等待","寫一個人等待某件事發生。"],
+["","燈熄了","描寫燈光熄滅前後，人物和空間有什麼變化。"],
+["","腳步聲","先寫聲音，再寫有人逐漸靠近。"],
+["","陌生的房間","寫一個人第一次走進某個房間。"],
+["第二週｜動作與互動","伸出手","一個人伸手，另一個人作出回應。"],
+["","停頓","有人說到一半停下來。"],
+["","擦肩而過","在人群裡寫一次短暫的相遇。"],
+["","拿起與放下","寫一個人拿起某樣東西，又放回去。"],
+["","受傷","寫一個人如何處理自己的傷口。"],
+["","追逐","讓人物在一個具體空間裡移動、追趕或躲避。"],
+["","拒絕","寫一個人拒絕另一個人的要求。"],
+["","兩個沉默的人","不寫心理活動，只寫動作、環境和對話。"],
+["第三週｜情緒與視角","同一句話","讓同一句話以兩種不同語氣說出來。"],
+["","誤解","一個人的動作被另一個人理解錯了。"],
+["","隱瞞","讓人物說出口的話和實際行為有所矛盾。"],
+["","重逢","寫兩個久未見面的人再次相遇。"],
+["","離開","一個人離開，另一個人沒有挽留。"],
+["","門外有人","寫門內的人如何察覺門外有人。"],
+["","不請自來","有人突然出現在一個原本安靜的場景裡。"],
+["","爭執","用動作、對話和環境共同寫一場爭執。"],
+["","事後","重大事件結束後，人物試著回到日常。"],
+["第四週｜場景與完整敘事","最後一盞燈","用環境描寫一個場景的收尾。"],
+["","交換視角","同一件事，分別從兩個人的視角寫一次。"],
+["","沒有回答","一個人提出問題，另一個人沒有回答。"],
+["","失去","有人發現一件重要的東西不見了。"],
+["","重寫","從前面挑一題重寫一次，看看有什麼不同。"],
+["","自由寫作","把一個小場景寫成有開頭、發展和結尾的短篇。"]
+];
+const key="leplatycodon-writing-30-v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+const list=document.getElementById("list");
+tasks.forEach((task,i)=>{
+  if(task[0]){const h=document.createElement("div");h.className="week";h.textContent=task[0];list.appendChild(h)}
+  const item=document.createElement("section");item.className="day";item.dataset.day=i+1;
+  const top=document.createElement("div");top.className="day-top";
+  const check=document.createElement("input");check.type="checkbox";check.checked=!!saved[i+1]?.done;check.setAttribute("aria-label",`完成第 ${i+1} 天`);
+  const copy=document.createElement("div");copy.className="day-copy";
+  const title=document.createElement("div");title.className="day-title";title.textContent=`Day ${String(i+1).padStart(2,"0")}｜${task[1]}`;
+  const desc=document.createElement("div");desc.className="day-desc";desc.textContent=task[2];
+  copy.append(title,desc);
+  const toggle=document.createElement("button");toggle.className="toggle";toggle.textContent="寫筆記＋";
+  top.append(check,copy,toggle);
+  const details=document.createElement("div");details.className="details";
+  const hint=document.createElement("p");hint.className="hint";hint.textContent="草稿、靈感、卡住的地方，都可以記在這裡。";
+  const area=document.createElement("textarea");area.placeholder="今天寫了什麼？或者，今天想寫什麼……";area.value=saved[i+1]?.note||"";
+  details.append(hint,area);item.append(top,details);list.appendChild(item);
+  if(check.checked)item.classList.add("done");
+  check.addEventListener("change",()=>{item.classList.toggle("done",check.checked);save(i+1,check.checked,area.value);update()});
+  toggle.addEventListener("click",()=>{item.classList.toggle("open");toggle.textContent=item.classList.contains("open")?"收起筆記－":"寫筆記＋"});
+  area.addEventListener("input",()=>save(i+1,check.checked,area.value));
+});
+function save(day,done,note){saved[day]={done,note};try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}}
+function update(){const n=tasks.filter((_,i)=>saved[i+1]?.done).length;document.getElementById("count").textContent=`${n} / 30 天`;document.getElementById("fill").style.width=`${n/30*100}%`}
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("確定清空全部勾選和筆記嗎？這個動作無法復原。")){saved={};try{localStorage.removeItem(key)}catch(e){};location.reload()}});
+update();
+</script>
+</body>
+</html>
